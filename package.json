@@ -1,14 +1,16 @@
 {
   "name": "expo-updates-inspector",
   "version": "0.1.0",
-  "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:cli": "node scripts/build-cli.mjs",
+    "start:cli": "node bin/expo-updates-inspector.mjs",
+    "prepack": "node scripts/build-cli.mjs"
   },
   "dependencies": {
     "next": "16.3.3",
@@ -29,5 +31,35 @@
     "typescript": "^5",
     "vitest": "^4.1.11"
   },
-  "packageManager": "pnpm@11.21.0"
+  "packageManager": "pnpm@11.21.0",
+  "description": "Simple web UI that helps you debug a server implementing the expo-updates protocol (EAS, xprem).",
+  "license": "MIT",
+  "author": "xprem (https://www.xprem.dev)",
+  "homepage": "https://www.xprem.dev",
+  "keywords": [
+    "expo",
+    "expo-updates",
+    "eas-update",
+    "ota",
+    "ota-updates",
+    "react-native",
+    "manifest",
+    "debugger",
+    "inspector",
+    "bsdiff",
+    "code-signing",
+    "xprem"
+  ],
+  "bin": {
+    "expo-updates-inspector": "bin/expo-updates-inspector.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  }
 }

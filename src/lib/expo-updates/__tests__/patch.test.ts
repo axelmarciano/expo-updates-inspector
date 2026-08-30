@@ -26,6 +26,7 @@ function evaluate({
     expectedBaseUpdateId,
     redirects: [],
     headerRecord: headers,
+    requestHeaders: { 'A-IM': 'bsdiff' },
   });
 }
 
@@ -80,6 +81,38 @@ describe('evaluatePatchResponse', () => {
     expect(probe.offered).toBe(false);
     expect(probe.accepted).toBe(false);
     expect(probe.checks).toHaveLength(1);
+  });
+
+  it('reads the origin pipeline stage when the response names it', () => {
+    // What EAS answers when its patch pipeline ran and found nothing.
+    const probe = evaluate({ headers: { 'x-snippets-stage': 'patch-not-found' } });
+
+    expect(probe.offered).toBe(false);
+    expect(probe.diagnosis).toContain('patch-not-found');
+    expect(probe.diagnosis).toContain("origin's patch pipeline");
+  });
+
+  it('blames the CDN when a cache hit answered without consulting the origin', () => {
+    const probe = evaluate({
+      headers: { 'cf-cache-status': 'HIT', vary: 'Accept-Encoding, Origin' },
+    });
+
+    expect(probe.diagnosis).toContain('does not include A-IM');
+  });
+
+  it('does not blame the cache when it varies on A-IM', () => {
+    const probe = evaluate({
+      headers: { 'cf-cache-status': 'HIT', vary: 'Accept-Encoding, A-IM' },
+    });
+
+    expect(probe.diagnosis).toContain('does vary on A-IM');
+  });
+
+  it('offers no diagnosis when a patch did arrive', () => {
+    const probe = evaluate({
+      headers: { im: 'bsdiff', 'expo-base-update-id': BASE, 'cf-cache-status': 'HIT' },
+    });
+    expect(probe.diagnosis).toBeNull();
   });
 
   it('leaves the saving unknown until the full size is measured', () => {

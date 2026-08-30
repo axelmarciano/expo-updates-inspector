@@ -92,6 +92,12 @@ function PatchProbe({ patch }: { patch: NonNullable<AssetInspection['patch']> })
         </span>
       </div>
 
+      {patch.diagnosis && (
+        <p className="border-b border-line-subtle bg-warn-tint/40 px-3 py-2 text-[11.5px] leading-[1.55] text-warn">
+          {patch.diagnosis}
+        </p>
+      )}
+
       <ul className="divide-y divide-line-subtle">
         {patch.checks.map((check) => (
           <li key={check.label} className="flex items-start gap-2.5 px-3 py-2">
@@ -125,6 +131,25 @@ function PatchProbe({ patch }: { patch: NonNullable<AssetInspection['patch']> })
           </p>
         </div>
       )}
+
+      <div className="border-t border-line-subtle">
+        <Collapsible title={`Probe request headers (${Object.keys(patch.requestHeaders).length})`}>
+          <KeyValueTable
+            entries={patch.requestHeaders}
+            highlight={(key) => key.toLowerCase() === 'a-im'}
+          />
+        </Collapsible>
+        <Collapsible title={`Probe response headers (${Object.keys(patch.headers).length})`}>
+          <KeyValueTable
+            entries={patch.headers}
+            highlight={(key) =>
+              ['im', 'expo-base-update-id', 'x-snippets-stage', 'cf-cache-status', 'vary'].includes(
+                key.toLowerCase()
+              )
+            }
+          />
+        </Collapsible>
+      </div>
     </div>
   );
 }
@@ -374,6 +399,12 @@ export function AssetsPanel({
   const [probeEnabled, setProbeEnabled] = useState(false);
   const [patchBase, setPatchBase] = useState(config.currentUpdateId);
 
+  // A patch turns one update into another, so a base equal to the update being
+  // served has nothing to describe. The native client skips the request entirely.
+  const patchBaseIsSelf =
+    patchBase.trim() !== '' && patchBase.trim().toLowerCase() === manifest.id.toLowerCase();
+  const patchBaseIsUsable = patchBase.trim() !== '' && !patchBaseIsSelf;
+
   // A new manifest invalidates everything that was downloaded for the previous one.
   useEffect(() => {
     setStates({});
@@ -388,7 +419,7 @@ export function AssetsPanel({
         // A patch only exists for the launch asset, and only relative to the
         // update the device already runs.
         const base =
-          probeEnabled && asset.key === manifest.launchAsset?.key && patchBase.trim() !== ''
+          probeEnabled && asset.key === manifest.launchAsset?.key && patchBaseIsUsable
             ? patchBase.trim()
             : null;
         const data = await fetchAssetInspection(asset, config, extensions, manifest.id, base);
@@ -421,7 +452,7 @@ export function AssetsPanel({
         }));
       }
     },
-    [config, extensions, manifest.id, manifest.launchAsset?.key, probeEnabled, patchBase]
+    [config, extensions, manifest.id, manifest.launchAsset?.key, probeEnabled, patchBase, patchBaseIsUsable]
   );
 
   const assets = useMemo(() => manifest.assets ?? [], [manifest.assets]);
@@ -500,6 +531,13 @@ export function AssetsPanel({
                   <span aria-hidden>!</span>
                   No base update, so no probe. A patch is always relative to the update the device
                   already has, and the server needs to know which one.
+                </p>
+              ) : patchBaseIsSelf ? (
+                <p className="flex items-start gap-1.5 text-[11.5px] text-warn">
+                  <span aria-hidden>!</span>
+                  This is the update being served, so there is nothing to patch. The native client
+                  skips the patch request when the running and requested updates match. Use the
+                  update the device is coming from.
                 </p>
               ) : (
                 <p className="text-[11px] leading-[1.5] text-fg-faint">

@@ -119,6 +119,7 @@ async function requestPatch(asset: ExpoAsset, config: AssetRequestConfig): Promi
     expectedBaseUpdateId: config.currentUpdateId ?? null,
     redirects,
     headerRecord: headersToObject(response.headers),
+    requestHeaders: headers,
   });
 }
 

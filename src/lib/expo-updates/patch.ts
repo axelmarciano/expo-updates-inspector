@@ -39,11 +39,46 @@ export type PatchProbe = {
   checks: PatchCheck[];
   redirects: RedirectHop[];
   headers: Record<string, string>;
+  /** Headers actually sent, so the probe can be checked rather than trusted. */
+  requestHeaders: Record<string, string>;
+  /** Why the full asset came back, read off the response when it says so. */
+  diagnosis: string | null;
 };
 
 /** Does this response carry a patch? Mirrors `parsePatchResponseMetadata`. */
 export function isPatchResponse(status: number, headers: Headers): boolean {
   return hasBsdiffIm(headers) || status === IM_USED_STATUS;
+}
+
+/**
+ * When the server sends the full asset, the response usually says why. Two causes
+ * account for most of it, and they call for opposite fixes: an origin that ran its
+ * patch pipeline and found nothing, and a CDN that answered from cache without ever
+ * asking the origin.
+ */
+function diagnose(headers: Headers): string | null {
+  // Cloudflare Snippets, which EAS uses for patch delivery, name the stage they stopped at.
+  const stage = headers.get('x-snippets-stage');
+  if (stage) {
+    return (
+      `The origin's patch pipeline ran and stopped at "${stage}" (x-snippets-stage). ` +
+      'It has no patch for this pair of updates, so it fell back to the full asset.'
+    );
+  }
+
+  const cacheStatus = headers.get('cf-cache-status') ?? headers.get('x-cache');
+  const hitCache = /hit/i.test(cacheStatus ?? '');
+  if (hitCache) {
+    const vary = headers.get('vary');
+    const variesOnAim = /a-im/i.test(vary ?? '');
+    return variesOnAim
+      ? `Served from a CDN edge cache (${cacheStatus}) that does vary on A-IM, so this is a cached full asset.`
+      : `Served from a CDN edge cache (${cacheStatus}). Its vary header (${vary ?? 'absent'}) does not ` +
+        'include A-IM, so the cached full asset is returned and the origin never sees the patch request. ' +
+        'A cold object, or a cache that varies on A-IM, is needed to reach the patch pipeline.';
+  }
+
+  return null;
 }
 
 function hasBsdiffIm(headers: Headers): boolean {
@@ -66,6 +101,7 @@ export function evaluatePatchResponse({
   expectedBaseUpdateId,
   redirects,
   headerRecord,
+  requestHeaders,
 }: {
   status: number;
   statusText: string;
@@ -75,6 +111,7 @@ export function evaluatePatchResponse({
   expectedBaseUpdateId: string | null;
   redirects: RedirectHop[];
   headerRecord: Record<string, string>;
+  requestHeaders: Record<string, string>;
 }): PatchProbe {
   const im = headers.get(IM_HEADER);
   const baseUpdateId = headers.get(BASE_UPDATE_ID_HEADER);
@@ -131,5 +168,7 @@ export function evaluatePatchResponse({
     checks,
     redirects,
     headers: headerRecord,
+    requestHeaders,
+    diagnosis: offered ? null : diagnose(headers),
   };
 }

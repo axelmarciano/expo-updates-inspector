@@ -1,0 +1,2 @@
+# `files` in package.json is the allowlist. This file exists so npm ignores
+# .gitignore, which excludes the built dist/ the package is made of.
