@@ -64,7 +64,10 @@ download and says nothing about it. Your app keeps working while every user
 downloads the whole bundle on every update. The inspector sends `A-IM: bsdiff` for
 the launch asset, runs the same checks the native client runs before applying a
 patch, measures what the patch would have saved, and reads the reason out of the
-response when the server explains itself.
+response when the server explains itself. On EAS this is a
+[beta feature](https://docs.expo.dev/eas-update/bundle-diffing/) with real
+caveats, and the inspector tells you when a `patch-not-found` answer came from a
+CDN cache rather than from the patch pipeline.
 
 **Code signing.** Paste your embedded certificate and the inspector sends
 `expo-expect-signature`, verifies the `expo-signature` response header with

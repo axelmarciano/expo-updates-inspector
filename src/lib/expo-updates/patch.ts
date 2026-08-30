@@ -52,33 +52,52 @@ export function isPatchResponse(status: number, headers: Headers): boolean {
 
 /**
  * When the server sends the full asset, the response usually says why. Two causes
- * account for most of it, and they call for opposite fixes: an origin that ran its
- * patch pipeline and found nothing, and a CDN that answered from cache without ever
- * asking the origin.
+ * account for most of it and they call for opposite fixes, so the cache status is
+ * read before the origin's verdict: a CDN hit means the verdict is whatever was
+ * stored earlier, not an answer to this request.
  */
 function diagnose(headers: Headers): string | null {
   // Cloudflare Snippets, which EAS uses for patch delivery, name the stage they stopped at.
   const stage = headers.get('x-snippets-stage');
-  if (stage) {
+  const cacheStatus = headers.get('cf-cache-status') ?? headers.get('x-cache');
+  const fromCache = /hit/i.test(cacheStatus ?? '');
+  const age = Number.parseInt(headers.get('age') ?? '', 10);
+  const vary = headers.get('vary');
+  const variesOnAim = /a-im/i.test(vary ?? '');
+
+  if (fromCache && !variesOnAim) {
+    const cachedFor = Number.isFinite(age) ? ` It has been cached for ${formatAge(age)}.` : '';
+    const staleVerdict = stage
+      ? ` The "${stage}" verdict (x-snippets-stage) was stored with it, so it answers whenever that ` +
+        'entry was created, not this request.'
+      : '';
     return (
-      `The origin's patch pipeline ran and stopped at "${stage}" (x-snippets-stage). ` +
-      'It has no patch for this pair of updates, so it fell back to the full asset.'
+      `Served from a CDN edge cache (${cacheStatus}) whose vary header (${vary ?? 'absent'}) covers ` +
+      'neither A-IM nor the update ids, so one cached object answers every request for this asset ' +
+      `and the origin never sees the patch request.${cachedFor}${staleVerdict} Only a cold asset ` +
+      'reaches the patch pipeline.'
     );
   }
 
-  const cacheStatus = headers.get('cf-cache-status') ?? headers.get('x-cache');
-  const hitCache = /hit/i.test(cacheStatus ?? '');
-  if (hitCache) {
-    const vary = headers.get('vary');
-    const variesOnAim = /a-im/i.test(vary ?? '');
-    return variesOnAim
-      ? `Served from a CDN edge cache (${cacheStatus}) that does vary on A-IM, so this is a cached full asset.`
-      : `Served from a CDN edge cache (${cacheStatus}). Its vary header (${vary ?? 'absent'}) does not ` +
-        'include A-IM, so the cached full asset is returned and the origin never sees the patch request. ' +
-        'A cold object, or a cache that varies on A-IM, is needed to reach the patch pipeline.';
+  if (stage) {
+    return (
+      `The origin's patch pipeline ran and stopped at "${stage}" (x-snippets-stage). ` +
+      'It has no patch for this pair of updates. EAS precomputes one only against the update that ' +
+      'was newest when this one was published, and generation takes a few minutes after publishing.'
+    );
+  }
+
+  if (fromCache) {
+    return `Served from a CDN edge cache (${cacheStatus}) that does vary on A-IM, so this is a cached full asset.`;
   }
 
   return null;
+}
+
+function formatAge(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
+  return `${(seconds / 3600).toFixed(1)} h`;
 }
 
 function hasBsdiffIm(headers: Headers): boolean {

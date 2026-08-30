@@ -83,9 +83,10 @@ describe('evaluatePatchResponse', () => {
     expect(probe.checks).toHaveLength(1);
   });
 
-  it('reads the origin pipeline stage when the response names it', () => {
-    // What EAS answers when its patch pipeline ran and found nothing.
-    const probe = evaluate({ headers: { 'x-snippets-stage': 'patch-not-found' } });
+  it('reads the origin pipeline stage when the origin actually answered', () => {
+    const probe = evaluate({
+      headers: { 'x-snippets-stage': 'patch-not-found', 'cf-cache-status': 'MISS' },
+    });
 
     expect(probe.offered).toBe(false);
     expect(probe.diagnosis).toContain('patch-not-found');
@@ -97,7 +98,30 @@ describe('evaluatePatchResponse', () => {
       headers: { 'cf-cache-status': 'HIT', vary: 'Accept-Encoding, Origin' },
     });
 
-    expect(probe.diagnosis).toContain('does not include A-IM');
+    expect(probe.diagnosis).toContain('never sees the patch request');
+  });
+
+  it('treats a cached pipeline verdict as stale rather than as an answer', () => {
+    // What EAS returns once the full asset is warm at the edge: the stage header
+    // is part of the cached object, so it describes an older request.
+    const probe = evaluate({
+      headers: {
+        'x-snippets-stage': 'patch-not-found',
+        'cf-cache-status': 'HIT',
+        vary: 'Accept-Encoding, Origin',
+        age: '4540',
+      },
+    });
+
+    expect(probe.diagnosis).toContain('not this request');
+    expect(probe.diagnosis).toContain('1.3 h');
+  });
+
+  it('reports a fresh cache age in minutes', () => {
+    const probe = evaluate({
+      headers: { 'cf-cache-status': 'HIT', vary: 'Accept-Encoding', age: '600' },
+    });
+    expect(probe.diagnosis).toContain('10 min');
   });
 
   it('does not blame the cache when it varies on A-IM', () => {
