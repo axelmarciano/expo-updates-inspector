@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The CLI's standalone build: someone else's compiled output.
+    "dist/**",
   ]),
 ]);
 
