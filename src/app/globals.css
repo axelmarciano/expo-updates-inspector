@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/**
+ * xprem design system: deep navy field, lavender-white ink, one azure to indigo
+ * accent, hairline borders, mechanical motion. Ported from the xprem theme so
+ * the inspector reads as part of the same product family.
+ */
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --tracking-eyebrow: 0.22em;
+
+  /* Navy ink scale (dark → lighter surfaces) */
+  --color-ink-950: #06090f;
+  --color-ink-900: #0a0e16;
+  --color-ink-850: #0d121c;
+  --color-ink-800: #111826;
+  --color-ink-750: #141c2b;
+  --color-ink-700: #18212f;
+
+  /* Hairlines */
+  --color-line-subtle: #1a2334;
+  --color-line: #232f42;
+  --color-line-strong: #324158;
+
+  /* Text */
+  --color-fg-hi: #eef2fa;
+  --color-fg-mid: #aeb9cc;
+  --color-fg-low: #7a8699;
+  --color-fg-faint: #525d70;
+
+  /* Brand blue, azure to indigo */
+  --color-blue-300: #9cc4fa;
+  --color-blue-400: #6ba5f6;
+  --color-blue-500: #4c8df2;
+  --color-blue-600: #3d6fe8;
+  --color-blue-900: #182647;
+  --color-accent: #4c8df2;
+
+  /* Semantic colours, cool-tuned to sit beside the blue */
+  --color-ok: #2fcf97;
+  --color-ok-tint: #0f2a24;
+  --color-warn: #f5b544;
+  --color-warn-tint: #2c2411;
+  --color-danger: #f26d6d;
+  --color-danger-tint: #2e1518;
+
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --accent-dot: radial-gradient(circle at 35% 30%, #7fb6ff, #4e97f2 45%, #5673f0);
+  --focus-ring: 0 0 0 3px rgba(76, 141, 242, 0.32);
+}
+
+@layer base {
+  body {
+    background: #080b11;
+    color: var(--color-fg-mid);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background: rgba(76, 141, 242, 0.35);
+    color: var(--color-fg-hi);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-xs);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 6px;
+    border: 2px solid #080b11;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-line-strong);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Inspector component classes.
+   Field labels are the literal wire name of the thing they set, typeset in
+   mono at its real casing. Uppercase is reserved for the two section eyebrows
+   in the sidebar, matching how sparingly the xprem site uses it. */
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-fg-faint);
+}
+
+.wire-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-fg-low);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--color-fg-hi);
+}
+
+input[type='text'],
+input[type='url'],
+select,
+textarea {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  background: var(--color-ink-950);
+  color: var(--color-fg-hi);
+  font-size: 12px;
+  transition: border-color 160ms var(--ease-standard);
+}
+
+input[type='text']:hover,
+input[type='url']:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--color-line-strong);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-fg-faint);
+}
+
+select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-fg-low) 50%),
+    linear-gradient(135deg, var(--color-fg-low) 50%, transparent 50%);
+  background-position: right 12px center, right 7px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 24px;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--color-blue-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

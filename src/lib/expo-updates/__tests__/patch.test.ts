@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+
+import { evaluatePatchResponse, isPatchResponse } from '../patch';
+
+const BASE = '01a052c4-7b2d-7c0f-b0c0-7378cb13d4d0';
+
+function evaluate({
+  status = 200,
+  headers = {},
+  expectedBaseUpdateId = BASE,
+  patchBytes = 38_200,
+  fullBytes = 3_038_396,
+}: {
+  status?: number;
+  headers?: Record<string, string>;
+  expectedBaseUpdateId?: string | null;
+  patchBytes?: number;
+  fullBytes?: number | null;
+}) {
+  return evaluatePatchResponse({
+    status,
+    statusText: 'OK',
+    headers: new Headers(headers),
+    patchBytes,
+    fullBytes,
+    expectedBaseUpdateId,
+    redirects: [],
+    headerRecord: headers,
+  });
+}
+
+describe('isPatchResponse', () => {
+  it('accepts the im header or a 226, as the native client does', () => {
+    expect(isPatchResponse(200, new Headers({ im: 'bsdiff' }))).toBe(true);
+    expect(isPatchResponse(226, new Headers())).toBe(true);
+    expect(isPatchResponse(200, new Headers({ im: 'gzip, bsdiff' }))).toBe(true);
+    expect(isPatchResponse(200, new Headers({ im: 'BSDIFF' }))).toBe(true);
+  });
+
+  it('rejects a plain full-asset response', () => {
+    expect(isPatchResponse(200, new Headers())).toBe(false);
+    expect(isPatchResponse(200, new Headers({ im: 'gzip' }))).toBe(false);
+  });
+});
+
+describe('evaluatePatchResponse', () => {
+  it('accepts a well-formed patch and measures the saving', () => {
+    const probe = evaluate({ headers: { im: 'bsdiff', 'expo-base-update-id': BASE } });
+
+    expect(probe.offered).toBe(true);
+    expect(probe.accepted).toBe(true);
+    expect(probe.saving).toBeCloseTo(0.9874, 3);
+  });
+
+  it('matches the base update id case-insensitively', () => {
+    const probe = evaluate({
+      headers: { im: 'bsdiff', 'expo-base-update-id': BASE.toUpperCase() },
+    });
+    expect(probe.accepted).toBe(true);
+  });
+
+  it('rejects a patch with no expo-base-update-id', () => {
+    const probe = evaluate({ headers: { im: 'bsdiff' } });
+
+    expect(probe.offered).toBe(true);
+    expect(probe.accepted).toBe(false);
+    expect(probe.checks.find((check) => check.label.includes('expo-base-update-id'))?.passed).toBe(false);
+  });
+
+  it('rejects a patch built against a different update', () => {
+    const probe = evaluate({
+      headers: { im: 'bsdiff', 'expo-base-update-id': 'ffffffff-0000-0000-0000-000000000000' },
+    });
+    expect(probe.accepted).toBe(false);
+  });
+
+  it('reports a full-asset response as no patch offered', () => {
+    const probe = evaluate({ headers: {} });
+
+    expect(probe.offered).toBe(false);
+    expect(probe.accepted).toBe(false);
+    expect(probe.checks).toHaveLength(1);
+  });
+
+  it('leaves the saving unknown until the full size is measured', () => {
+    const probe = evaluate({
+      headers: { im: 'bsdiff', 'expo-base-update-id': BASE },
+      fullBytes: null,
+    });
+    expect(probe.saving).toBeNull();
+  });
+});
