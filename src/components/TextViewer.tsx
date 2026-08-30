@@ -78,7 +78,7 @@ export function TextViewer({
             value={query}
             placeholder="Search in file…"
             onChange={(event) => setQuery(event.target.value)}
-            className="!w-52 font-mono !text-[11.5px]"
+            className="!w-52 font-mono !text-sm"
           />
           {fileName && (
             <Button
@@ -98,8 +98,8 @@ export function TextViewer({
       </div>
 
       {query.trim().length >= 2 && (
-        <div className="max-h-64 overflow-y-auto border-b border-line bg-ink-900">
-          <p className="px-3 py-1.5 text-[11px] text-fg-low">
+        <div className="max-h-64 overflow-y-auto border-b border-line bg-chrome">
+          <p className="px-3 py-1.5 text-xs text-fg-low">
             {total.toLocaleString()} {total === 1 ? 'match' : 'matches'}
             {total > MAX_MATCHES && ` · showing the first ${MAX_MATCHES}`}
           </p>
@@ -108,7 +108,7 @@ export function TextViewer({
               key={match.index}
               type="button"
               onClick={() => setVisibleChars(Math.max(visibleChars, match.index + CHUNK_CHARS))}
-              className="block w-full border-t border-line/60 px-3 py-1.5 text-left font-mono text-[11px] hover:bg-ink-950"
+              className="block w-full border-t border-line/60 px-3 py-1.5 text-left font-mono text-xs hover:bg-surface"
             >
               <span className="mr-2 text-fg-low">L{match.line}</span>
               <span className="text-fg-low">{match.snippet.slice(0, match.highlightStart)}</span>
@@ -123,7 +123,7 @@ export function TextViewer({
         </div>
       )}
 
-      <pre className="max-h-[60vh] overflow-auto px-3 py-2 font-mono text-[11px] leading-[1.55] break-all whitespace-pre-wrap">
+      <pre className="max-h-[60vh] overflow-auto px-3 py-2 font-mono text-xs leading-[1.55] break-all whitespace-pre-wrap">
         {visible}
       </pre>
 

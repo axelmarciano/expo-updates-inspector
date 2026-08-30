@@ -16,7 +16,7 @@ function Group({
   return (
     <section className="min-w-0">
       <h3 className="mb-2.5 flex items-center gap-2 border-b border-line-subtle pb-1.5">
-        <span className="font-display text-[12.5px] font-medium text-fg-hi">{title}</span>
+        <span className="font-display text-base font-semibold text-fg-hi">{title}</span>
         {badge}
       </h3>
       <div className="space-y-3">{children}</div>
@@ -47,7 +47,7 @@ export function AdvancedPanel({
   }
 
   return (
-    <div className="max-h-[52vh] shrink-0 overflow-y-auto border-b border-line bg-ink-950 px-3 py-4">
+    <div className="max-h-[52vh] shrink-0 overflow-y-auto border-b border-line bg-surface px-3 py-4">
       <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-4">
         <Group title="Client identity">
           <Field label="eas-client-id" wire hint="A random UUID is generated per request when empty.">
@@ -56,7 +56,7 @@ export function AdvancedPanel({
               value={config.easClientId}
               placeholder="(random UUID)"
               onChange={(event) => set('easClientId', event.target.value)}
-              className="font-mono !text-[11.5px]"
+              className="font-mono !text-sm"
             />
           </Field>
           <Field label="expo-updates-environment" wire>
@@ -64,7 +64,7 @@ export function AdvancedPanel({
               type="text"
               value={config.updatesEnvironment}
               onChange={(event) => set('updatesEnvironment', event.target.value)}
-              className="font-mono !text-[11.5px]"
+              className="font-mono !text-sm"
             />
           </Field>
           <Field
@@ -75,7 +75,7 @@ export function AdvancedPanel({
             <select
               value={config.protocolVersion}
               onChange={(event) => set('protocolVersion', event.target.value as '0' | '1')}
-              className="font-mono !text-[11.5px]"
+              className="font-mono !text-sm"
             >
               <option value="1">1</option>
               <option value="0">0 (compatibility)</option>
@@ -89,7 +89,7 @@ export function AdvancedPanel({
               type="text"
               value={config.currentUpdateId}
               onChange={(event) => set('currentUpdateId', event.target.value)}
-              className="font-mono !text-[11.5px]"
+              className="font-mono !text-sm"
             />
           </Field>
           <Field label="expo-embedded-update-id" wire hint="The update bundled into the binary.">
@@ -97,7 +97,7 @@ export function AdvancedPanel({
               type="text"
               value={config.embeddedUpdateId}
               onChange={(event) => set('embeddedUpdateId', event.target.value)}
-              className="font-mono !text-[11.5px]"
+              className="font-mono !text-sm"
             />
           </Field>
           <Field label="expo-recent-failed-update-ids" wire hint="Comma separated; sent as an SFV list.">
@@ -105,7 +105,7 @@ export function AdvancedPanel({
               type="text"
               value={config.recentFailedUpdateIds}
               onChange={(event) => set('recentFailedUpdateIds', event.target.value)}
-              className="font-mono !text-[11.5px]"
+              className="font-mono !text-sm"
             />
           </Field>
         </Group>
@@ -153,7 +153,7 @@ export function AdvancedPanel({
                   value={config.codeSigning.certificatePem}
                   placeholder="-----BEGIN CERTIFICATE-----"
                   onChange={(event) => setCodeSigning('certificatePem', event.target.value)}
-                  className="resize-y font-mono !text-[10.5px] !leading-[1.5]"
+                  className="resize-y font-mono !text-2xs !leading-[1.5]"
                 />
               </Field>
               <div className="grid grid-cols-2 gap-2.5">
@@ -162,7 +162,7 @@ export function AdvancedPanel({
                     type="text"
                     value={config.codeSigning.keyId}
                     onChange={(event) => setCodeSigning('keyId', event.target.value)}
-                    className="font-mono !text-[11.5px]"
+                    className="font-mono !text-sm"
                   />
                 </Field>
                 <Field label="alg" wire>
@@ -170,7 +170,7 @@ export function AdvancedPanel({
                     type="text"
                     value={config.codeSigning.algorithm}
                     onChange={(event) => setCodeSigning('algorithm', event.target.value)}
-                    className="font-mono !text-[11.5px]"
+                    className="font-mono !text-sm"
                   />
                 </Field>
               </div>

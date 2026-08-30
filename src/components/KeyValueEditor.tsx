@@ -34,14 +34,14 @@ export function KeyValueEditor({
             value={entry.key}
             placeholder={keyPlaceholder}
             onChange={(event) => update(entry.id, { key: event.target.value })}
-            className="font-mono !text-[11.5px]"
+            className="font-mono !text-sm"
           />
           <input
             type="text"
             value={entry.value}
             placeholder={valuePlaceholder}
             onChange={(event) => update(entry.id, { value: event.target.value })}
-            className="font-mono !text-[11.5px]"
+            className="font-mono !text-sm"
           />
           <button
             type="button"

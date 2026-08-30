@@ -1,77 +1,92 @@
 @import "tailwindcss";
 
 /**
- * xprem design system: deep navy field, lavender-white ink, one azure to indigo
- * accent, hairline borders, mechanical motion. Ported from the xprem theme so
- * the inspector reads as part of the same product family.
+ * Warm paper, ink and one xprem blue, set in the platform's own faces: SF Pro
+ * and SF Mono on macOS, Segoe and Consolas on Windows. A dense instrument reads
+ * as a native tool that way, which no webfont buys you here. Sizes come from
+ * the scale below and nowhere else.
  */
 @theme {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --font-wordmark: var(--font-grotesk), -apple-system, sans-serif;
 
-  --tracking-eyebrow: 0.22em;
+  /* Type scale. Whole pixels, eight steps, no in-between values. */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 1.4;
+  --text-xs: 11px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 12px;
+  --text-sm--line-height: 1.55;
+  --text-base: 13px;
+  --text-base--line-height: 1.6;
+  --text-lg: 15px;
+  --text-lg--line-height: 1.45;
+  --text-xl: 18px;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 1.15;
 
-  /* Navy ink scale (dark → lighter surfaces) */
-  --color-ink-950: #06090f;
-  --color-ink-900: #0a0e16;
-  --color-ink-850: #0d121c;
-  --color-ink-800: #111826;
-  --color-ink-750: #141c2b;
-  --color-ink-700: #18212f;
+  /* Surfaces, lightest content first. Paper is the field, surface is a panel,
+     chrome is a bar or a rail, sunken is a nested or hovered row. */
+  --color-paper: #faf9f7;
+  --color-surface: #ffffff;
+  --color-chrome: #f4f2ee;
+  --color-sunken: #edeae4;
 
-  /* Hairlines */
-  --color-line-subtle: #1a2334;
-  --color-line: #232f42;
-  --color-line-strong: #324158;
+  /* Hairlines, warm-neutral so they sit on paper rather than on grey */
+  --color-line-subtle: #eae7e0;
+  --color-line: #ddd8ce;
+  --color-line-strong: #c0b9ab;
 
-  /* Text */
-  --color-fg-hi: #eef2fa;
-  --color-fg-mid: #aeb9cc;
-  --color-fg-low: #7a8699;
-  --color-fg-faint: #525d70;
+  /* Ink */
+  --color-fg-hi: #1a1917;
+  --color-fg-mid: #4a4741;
+  --color-fg-low: #74706a;
+  --color-fg-faint: #9a958c;
 
-  /* Brand blue, azure to indigo */
-  --color-blue-300: #9cc4fa;
-  --color-blue-400: #6ba5f6;
-  --color-blue-500: #4c8df2;
-  --color-blue-600: #3d6fe8;
-  --color-blue-900: #182647;
-  --color-accent: #4c8df2;
+  /* xprem blue, darkened until it holds contrast on paper */
+  --color-accent: #2a5fd0;
+  --color-accent-hi: #1c449e;
+  --color-accent-tint: #e9f0fd;
+  --color-accent-line: #b7ccf3;
 
-  /* Semantic colours, cool-tuned to sit beside the blue */
-  --color-ok: #2fcf97;
-  --color-ok-tint: #0f2a24;
-  --color-warn: #f5b544;
-  --color-warn-tint: #2c2411;
-  --color-danger: #f26d6d;
-  --color-danger-tint: #2e1518;
+  /* Semantic, warm-tuned to match the paper */
+  --color-ok: #16704a;
+  --color-ok-tint: #e2f2e8;
+  --color-warn: #8a5606;
+  --color-warn-tint: #faeed6;
+  --color-danger: #b23428;
+  --color-danger-tint: #fbe8e5;
 
-  --radius-xs: 5px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --ease-standard: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 :root {
-  color-scheme: dark;
-  --accent-dot: radial-gradient(circle at 35% 30%, #7fb6ff, #4e97f2 45%, #5673f0);
-  --focus-ring: 0 0 0 3px rgba(76, 141, 242, 0.32);
+  color-scheme: light;
+  --accent-dot: radial-gradient(circle at 35% 30%, #6f9ff5, #2a5fd0 55%, #2340a8);
+  --focus-ring: 0 0 0 3px rgba(42, 95, 208, 0.22);
 }
 
 @layer base {
   body {
-    background: #080b11;
+    background: var(--color-paper);
     color: var(--color-fg-mid);
     font-family: var(--font-sans);
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: var(--text-base);
+    line-height: 1.6;
   }
 
   ::selection {
-    background: rgba(76, 141, 242, 0.35);
+    background: rgba(42, 95, 208, 0.18);
     color: var(--color-fg-hi);
   }
 
@@ -82,13 +97,13 @@
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-line);
+    background: #d3cdc2;
     border-radius: 6px;
-    border: 2px solid #080b11;
+    border: 3px solid var(--color-paper);
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--color-line-strong);
@@ -98,32 +113,71 @@
   }
 }
 
-/* Inspector component classes.
-   Field labels are the literal wire name of the thing they set, typeset in
-   mono at its real casing. Uppercase is reserved for the two section eyebrows
-   in the sidebar, matching how sparingly the xprem site uses it. */
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--color-fg-faint);
-}
+/* Field labels are the literal wire name of the thing they set, typeset in
+   mono at their real casing. Nothing in the interface is set in uppercase. */
 
 .wire-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
+  font-weight: 400;
   color: var(--color-fg-low);
 }
 
 .panel-title {
   font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.006em;
   color: var(--color-fg-hi);
+}
+
+/* Badges follow Postman: a status is a coloured dot and its text, a label is a
+   flat tinted chip. Neither is a bordered pill, and neither is set in mono. */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--radius-xs);
+  padding: 1px 6px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.65;
+  white-space: nowrap;
+}
+
+.badge-neutral {
+  background: var(--color-sunken);
+  color: var(--color-fg-low);
+}
+.badge-accent {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+.badge-success {
+  background: var(--color-ok-tint);
+  color: var(--color-ok);
+}
+.badge-warning {
+  background: var(--color-warn-tint);
+  color: var(--color-warn);
+}
+.badge-danger {
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+
+/* The credit is a link, not a button: it earns a background only on hover. */
+.xprem-credit:hover {
+  background: var(--color-sunken);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
 input[type='text'],
@@ -131,12 +185,12 @@ input[type='url'],
 select,
 textarea {
   width: 100%;
-  padding: 6px 9px;
+  padding: 5px 8px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xs);
-  background: var(--color-ink-950);
+  background: var(--color-surface);
   color: var(--color-fg-hi);
-  font-size: 12px;
+  font-size: var(--text-sm);
   transition: border-color 160ms var(--ease-standard);
 }
 
@@ -163,7 +217,7 @@ select {
 }
 
 input[type='checkbox'] {
-  accent-color: var(--color-blue-500);
+  accent-color: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

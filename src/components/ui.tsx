@@ -5,25 +5,45 @@ import { useState, type ReactNode } from 'react';
 export type Tone = 'neutral' | 'accent' | 'success' | 'danger' | 'warning';
 
 const TONE_CLASSES: Record<Tone, string> = {
-  neutral: 'border-line text-fg-low',
-  accent: 'border-blue-500/35 bg-blue-900/50 text-blue-300',
-  success: 'border-ok/30 bg-ok-tint text-ok',
-  danger: 'border-danger/30 bg-danger-tint text-danger',
-  warning: 'border-warn/30 bg-warn-tint text-warn',
+  neutral: 'badge-neutral',
+  accent: 'badge-accent',
+  success: 'badge-success',
+  danger: 'badge-danger',
+  warning: 'badge-warning',
 };
 
+const TONE_TEXT: Record<Tone, string> = {
+  neutral: 'text-fg-low',
+  accent: 'text-accent',
+  success: 'text-ok',
+  danger: 'text-danger',
+  warning: 'text-warn',
+};
+
+/** A flat tinted chip for a label or a count. */
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return <span className={`badge ${TONE_CLASSES[tone]}`}>{children}</span>;
+}
+
+/**
+ * A response status. Postman writes these as a coloured dot and the code itself
+ * rather than as a chip, which keeps the strip readable when several sit in a
+ * row and leaves the chip to mean "label".
+ */
+export function StatusBadge({ status, statusText }: { status: number; statusText?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-xs border px-1.5 py-px font-mono text-[10.5px] leading-[1.5] ${TONE_CLASSES[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${TONE_TEXT[statusTone(status)]}`}
     >
-      {children}
+      <span className="status-dot" aria-hidden />
+      {status || 'ERR'}
+      {statusText && <span className="font-normal">{statusText}</span>}
     </span>
   );
 }
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-500',
+  primary: 'bg-accent text-white hover:bg-accent-hi',
   default: 'border border-line-strong text-fg-hi hover:border-fg-low',
   ghost: 'text-fg-low hover:text-fg-hi',
 } as const;
@@ -46,7 +66,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xs px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_VARIANTS[variant]}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xs px-2.5 py-1.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${BUTTON_VARIANTS[variant]}`}
     >
       {children}
     </button>
@@ -84,12 +104,12 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`overflow-hidden rounded-md border border-line bg-ink-950 ${className}`}>
+    <section className={`overflow-hidden rounded-md border border-line bg-surface ${className}`}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-line-subtle bg-ink-900 px-3.5 py-2.5">
+        <header className="flex items-center justify-between gap-3 border-b border-line-subtle bg-chrome px-3.5 py-2.5">
           <div className="min-w-0">
             {title && <h2 className="panel-title truncate">{title}</h2>}
-            {subtitle && <p className="mt-0.5 truncate text-[11.5px] text-fg-low">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 truncate text-sm text-fg-low">{subtitle}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
         </header>
@@ -116,15 +136,15 @@ export function Collapsible({
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors duration-150 hover:bg-ink-900"
+        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors duration-150 hover:bg-chrome"
       >
         <span
-          className={`text-[8px] text-fg-faint transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
+          className={`text-[9px] text-fg-faint transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
           aria-hidden
         >
           ▶
         </span>
-        <span className="flex-1 truncate font-mono text-[11.5px] text-fg-mid">{title}</span>
+        <span className="flex-1 truncate font-mono text-sm text-fg-mid">{title}</span>
         {badge}
       </button>
       {open && <div className="px-3.5 pb-3.5">{children}</div>}
@@ -144,16 +164,16 @@ export function KeyValueTable({
 }) {
   const rows = Array.isArray(entries) ? entries : Object.entries(entries);
   if (rows.length === 0) {
-    return <p className="py-2 text-[12px] text-fg-faint">{emptyLabel}</p>;
+    return <p className="py-2 text-sm text-fg-faint">{emptyLabel}</p>;
   }
   return (
-    <table className="w-full table-fixed border-collapse font-mono text-[11.5px]">
+    <table className="w-full table-fixed border-collapse font-mono text-sm">
       <tbody>
         {rows.map(([key, value]) => (
           <tr key={key} className="border-b border-line-subtle/70 align-top last:border-b-0">
             <td
               className={`w-[34%] py-[5px] pr-4 break-words ${
-                highlight?.(key) ? 'text-blue-300' : 'text-fg-low'
+                highlight?.(key) ? 'text-accent' : 'text-fg-low'
               }`}
             >
               {key}
@@ -183,9 +203,9 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className={`mb-1.5 block ${wire ? 'wire-label' : 'text-[12px] text-fg-mid'}`}>{label}</span>
+      <span className={`mb-1.5 block ${wire ? 'wire-label' : 'text-sm text-fg-mid'}`}>{label}</span>
       {children}
-      {hint && <span className="mt-1.5 block text-[11px] leading-[1.5] text-fg-faint">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs leading-[1.5] text-fg-faint">{hint}</span>}
     </label>
   );
 }
@@ -200,7 +220,7 @@ export function Checkbox({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2 text-[12px] text-fg-mid">
+    <label className="flex cursor-pointer items-start gap-2 text-sm text-fg-mid">
       <input
         type="checkbox"
         checked={checked}
@@ -222,7 +242,7 @@ export function formatDuration(ms: number): string {
   return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
 }
 
-export function statusTone(status: number): Tone {
+function statusTone(status: number): Tone {
   if (status >= 200 && status < 300) return 'success';
   if (status >= 300 && status < 400) return 'warning';
   if (status >= 400) return 'danger';

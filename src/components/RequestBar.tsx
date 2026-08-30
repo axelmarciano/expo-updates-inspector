@@ -56,7 +56,7 @@ function BarField({
 }) {
   return (
     <label className="block min-w-0" style={width ? { width } : undefined}>
-      <span className="mb-1 block font-mono text-[10px] text-fg-faint">{label}</span>
+      <span className="mb-1 block font-mono text-2xs text-fg-faint">{label}</span>
       {children}
     </label>
   );
@@ -87,14 +87,14 @@ export function RequestBar({
 
   return (
     <form
-      className="shrink-0 border-b border-line bg-ink-900 px-3 py-2.5"
+      className="shrink-0 border-b border-line bg-chrome px-3 py-2.5"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
       }}
     >
       <div className="flex flex-wrap items-end gap-2">
-        <span className="mb-1.5 shrink-0 font-mono text-[10.5px] tracking-[0.14em] text-fg-faint">GET</span>
+        <span className="mb-1.5 shrink-0 text-xs font-semibold text-ok">GET</span>
 
         <div className="min-w-[280px] flex-1">
           <BarField label="manifest url">
@@ -104,7 +104,7 @@ export function RequestBar({
               value={config.url}
               placeholder="https://u.expo.dev/00000000-0000-0000-0000-000000000000"
               onChange={(event) => set('url', event.target.value)}
-              className="font-mono !text-[12px]"
+              className="font-mono !text-sm"
             />
           </BarField>
         </div>
@@ -113,7 +113,7 @@ export function RequestBar({
           <select
             value={config.platform}
             onChange={(event) => set('platform', event.target.value as 'ios' | 'android')}
-            className="font-mono !text-[12px]"
+            className="font-mono !text-sm"
           >
             <option value="ios">ios</option>
             <option value="android">android</option>
@@ -127,7 +127,7 @@ export function RequestBar({
             value={config.runtimeVersion}
             placeholder="1.0.0"
             onChange={(event) => set('runtimeVersion', event.target.value)}
-            className={`font-mono !text-[12px] ${
+            className={`font-mono !text-sm ${
               config.runtimeVersion.trim() === '' && config.url.trim() !== ''
                 ? '!border-danger/50'
                 : ''
@@ -141,7 +141,7 @@ export function RequestBar({
             value={config.channelName}
             placeholder="production"
             onChange={(event) => set('channelName', event.target.value)}
-            className="font-mono !text-[12px]"
+            className="font-mono !text-sm"
           />
         </BarField>
 
@@ -153,16 +153,16 @@ export function RequestBar({
           <button
             type="button"
             onClick={onToggleAdvanced}
-            className={`inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors duration-150 ${
+            className={`inline-flex items-center gap-1.5 rounded-xs border px-2.5 py-1.5 text-sm font-semibold transition-colors duration-150 ${
               advancedOpen
-                ? 'border-blue-500/45 bg-blue-900/50 text-blue-300'
+                ? 'border-accent-line bg-accent-tint text-accent'
                 : 'border-line-strong text-fg-mid hover:border-fg-low hover:text-fg-hi'
             }`}
           >
             Advanced
             {customHeaderCount > 0 && <Badge tone="accent">{customHeaderCount}</Badge>}
             {config.codeSigning.enabled && <Badge tone="accent">signed</Badge>}
-            <span className={`text-[8px] transition-transform duration-150 ${advancedOpen ? 'rotate-180' : ''}`}>
+            <span className={`text-[9px] transition-transform duration-150 ${advancedOpen ? 'rotate-180' : ''}`}>
               ▼
             </span>
           </button>
@@ -171,7 +171,7 @@ export function RequestBar({
 
       {(blocker || warning) && config.url.trim() !== '' && (
         <p
-          className={`mt-2 flex items-start gap-1.5 text-[11.5px] ${
+          className={`mt-2 flex items-start gap-1.5 text-sm ${
             blocker ? 'text-danger' : 'text-warn'
           }`}
         >

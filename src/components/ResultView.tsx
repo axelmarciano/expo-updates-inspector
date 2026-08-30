@@ -13,9 +13,9 @@ import {
   CopyButton,
   KeyValueTable,
   Panel,
+  StatusBadge,
   formatBytes,
   formatDuration,
-  statusTone,
   type Tone,
 } from './ui';
 
@@ -39,7 +39,7 @@ const PROTOCOL_HEADERS = new Set([
  *  reads as a sentence and carries no labels. */
 function Metric({ children, muted = false }: { children: ReactNode; muted?: boolean }) {
   return (
-    <span className={`font-mono text-[11.5px] ${muted ? 'text-fg-faint' : 'text-fg-mid'}`}>{children}</span>
+    <span className={`font-mono text-sm ${muted ? 'text-fg-faint' : 'text-fg-mid'}`}>{children}</span>
   );
 }
 
@@ -73,7 +73,7 @@ function UpdateIdentity({ manifest }: { manifest: ExpoManifest }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-line-subtle px-3.5 py-2.5">
       <span className="wire-label shrink-0">update</span>
-      <code className="font-mono text-[12.5px] text-blue-300 select-all">{manifest.id}</code>
+      <code className="font-mono text-base text-accent select-all">{manifest.id}</code>
       <CopyButton value={manifest.id} label="⧉" />
       <Separator />
       <Metric>rv {manifest.runtimeVersion}</Metric>
@@ -108,11 +108,11 @@ function ServerError({
   return (
     <section className="overflow-hidden rounded-md border border-danger/40 bg-danger-tint">
       <header className="flex items-center gap-2.5 border-b border-danger/25 px-3.5 py-2.5">
-        <Badge tone="danger">HTTP {status}</Badge>
-        <h2 className="font-display text-[13.5px] font-medium text-danger">
+        <StatusBadge status={status} />
+        <h2 className="font-display text-base font-semibold text-danger">
           The server refused the request
         </h2>
-        <span className="ml-auto font-mono text-[10.5px] text-fg-faint">
+        <span className="ml-auto font-mono text-2xs text-fg-faint">
           {error.contentType ?? 'no content-type'}
         </span>
       </header>
@@ -121,7 +121,7 @@ function ServerError({
         {error.json !== null ? (
           <JsonViewer value={error.json} defaultDepth={4} />
         ) : (
-          <pre className="max-h-64 overflow-auto font-mono text-[11.5px] leading-[1.6] break-words whitespace-pre-wrap text-fg-mid">
+          <pre className="max-h-64 overflow-auto font-mono text-sm leading-[1.6] break-words whitespace-pre-wrap text-fg-mid">
             {error.body || '(empty body)'}
           </pre>
         )}
@@ -134,7 +134,7 @@ function ServerError({
                 href={link}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11.5px] text-blue-300 underline decoration-dotted"
+                className="text-sm text-accent underline decoration-dotted"
               >
                 {link} ↗
               </a>
@@ -156,9 +156,9 @@ function SigningResult({ title, result }: { title: string; result: CodeSigningRe
   return (
     <Panel title={title} actions={<Badge tone={signingTone(result)}>{result.result}</Badge>}>
       <div className="p-3">
-        {result.result === 'skipped' && <p className="text-[12px] text-fg-low">{result.reason}</p>}
+        {result.result === 'skipped' && <p className="text-sm text-fg-low">{result.reason}</p>}
         {result.result === 'invalid' && (
-          <p className="font-mono text-[11.5px] text-danger">{result.error}</p>
+          <p className="font-mono text-sm text-danger">{result.error}</p>
         )}
         {result.result === 'valid' && (
           <KeyValueTable
@@ -216,15 +216,13 @@ export function ResultView({
         : { label: 'no update', tone: 'danger' as Tone };
 
   const summary = (
-    <div className="rounded-md border border-line bg-ink-950">
+    <div className="rounded-md border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line-subtle px-3.5 py-2.5">
-        <span className="font-mono text-[10.5px] tracking-[0.14em] text-fg-faint">GET</span>
-        <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-fg-hi" title={result.response.url}>
+        <span className="text-xs font-semibold text-ok">GET</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-sm text-fg-hi" title={result.response.url}>
           {result.response.url}
         </span>
-        <Badge tone={statusTone(result.response.status)}>
-          {result.response.status} {result.response.statusText}
-        </Badge>
+        <StatusBadge status={result.response.status} statusText={result.response.statusText} />
         <Badge tone={outcome.tone}>{outcome.label}</Badge>
       </div>
       {manifest && <UpdateIdentity manifest={manifest} />}
@@ -278,15 +276,15 @@ export function ResultView({
               type="button"
               disabled={disabled}
               onClick={() => setTab(name)}
-              className={`relative -mb-px border-b px-3 py-2 text-[12.5px] font-medium transition-colors duration-150 disabled:opacity-30 ${
+              className={`relative -mb-px border-b px-3 py-2 text-base font-medium transition-colors duration-150 disabled:opacity-30 ${
                 tab === name
-                  ? 'border-blue-500 text-fg-hi'
+                  ? 'border-accent text-fg-hi'
                   : 'border-transparent text-fg-low hover:text-fg-mid'
               }`}
             >
               {name}
               {name === 'Assets' && manifest && (
-                <span className="ml-1.5 font-mono text-[10.5px] text-fg-faint">
+                <span className="ml-1.5 font-mono text-2xs text-fg-faint">
                   {(manifest.assets ?? []).length + 1}
                 </span>
               )}
@@ -301,7 +299,7 @@ export function ResultView({
             {result.warnings.map((warning, index) => (
               <li
                 key={index}
-                className="rounded-md border border-warn/30 bg-warn-tint px-3 py-2 text-[12px] text-warn"
+                className="rounded-md border border-warn/30 bg-warn-tint px-3 py-2 text-sm text-warn"
               >
                 {warning}
               </li>
@@ -349,18 +347,16 @@ export function ResultView({
                   {result.redirects.map((hop, index) => (
                     <li key={index} className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <Badge tone={statusTone(hop.status)}>
-                          {hop.status} {hop.statusText}
-                        </Badge>
-                        <span className="text-[11px] text-fg-low">{formatDuration(hop.durationMs)}</span>
+                        <StatusBadge status={hop.status} statusText={hop.statusText} />
+                        <span className="text-xs text-fg-low">{formatDuration(hop.durationMs)}</span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] break-all text-fg-low">{hop.url}</p>
-                      <p className="font-mono text-[11px] break-all text-blue-300">→ {hop.location}</p>
+                      <p className="mt-1 font-mono text-xs break-all text-fg-low">{hop.url}</p>
+                      <p className="font-mono text-xs break-all text-accent">→ {hop.location}</p>
                     </li>
                   ))}
                   <li className="px-3 py-2">
-                    <Badge tone={statusTone(result.response.status)}>{result.response.status}</Badge>
-                    <p className="mt-1 font-mono text-[11px] break-all">{result.response.url}</p>
+                    <StatusBadge status={result.response.status} />
+                    <p className="mt-1 font-mono text-xs break-all">{result.response.url}</p>
                   </li>
                 </ol>
               </Panel>
@@ -384,7 +380,7 @@ export function ResultView({
                         )}
                       />
                     ) : (
-                      <p className="text-[12px] text-fg-low">Not sent</p>
+                      <p className="text-sm text-fg-low">Not sent</p>
                     )}
                   </div>
                   <div>
@@ -396,7 +392,7 @@ export function ResultView({
                         )}
                       />
                     ) : (
-                      <p className="text-[12px] text-fg-low">Not sent</p>
+                      <p className="text-sm text-fg-low">Not sent</p>
                     )}
                   </div>
                 </div>
@@ -410,7 +406,7 @@ export function ResultView({
               >
                 <div className="p-3">
                   {result.directive.parseError ? (
-                    <p className="font-mono text-[11.5px] text-danger">{result.directive.parseError}</p>
+                    <p className="font-mono text-sm text-danger">{result.directive.parseError}</p>
                   ) : (
                     <>
                       <p className="mb-2">
@@ -429,7 +425,7 @@ export function ResultView({
                   entries={result.request.headers}
                   highlight={(key) => !PROTOCOL_HEADERS.has(key.toLowerCase())}
                 />
-                <p className="mt-2 text-[11px] text-fg-low">Highlighted rows are not part of the base protocol.</p>
+                <p className="mt-2 text-xs text-fg-low">Highlighted rows are not part of the base protocol.</p>
               </div>
             </Panel>
 
@@ -445,7 +441,7 @@ export function ResultView({
             {result.parts && (
               <Panel title={`Multipart parts (${result.parts.length})`}>
                 {result.parts.length === 0 ? (
-                  <p className="p-3 text-[12px] text-fg-low">
+                  <p className="p-3 text-sm text-fg-low">
                     Zero parts. The spec treats this as a no-op response.
                   </p>
                 ) : (
@@ -468,7 +464,7 @@ export function ResultView({
           <>
             {result.manifest.parseError && (
               <Panel title="Parse error">
-                <p className="p-3 font-mono text-[11.5px] text-danger">{result.manifest.parseError}</p>
+                <p className="p-3 font-mono text-sm text-danger">{result.manifest.parseError}</p>
               </Panel>
             )}
             <Panel title="Manifest body" actions={<CopyButton value={result.manifest.raw} label="Copy JSON" />}>
@@ -499,11 +495,11 @@ export function ResultView({
               actions={result.certificateChain ? <CopyButton value={result.certificateChain} label="Copy PEM" /> : undefined}
             >
               {result.certificateChain ? (
-                <pre className="max-h-96 overflow-auto p-3 font-mono text-[10.5px] break-all whitespace-pre-wrap">
+                <pre className="max-h-96 overflow-auto p-3 font-mono text-2xs break-all whitespace-pre-wrap">
                   {result.certificateChain}
                 </pre>
               ) : (
-                <p className="p-3 text-[12px] text-fg-low">The response did not include a certificate chain.</p>
+                <p className="p-3 text-sm text-fg-low">The response did not include a certificate chain.</p>
               )}
             </Panel>
           </>

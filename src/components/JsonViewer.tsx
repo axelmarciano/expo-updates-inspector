@@ -8,14 +8,14 @@ function Primitive({ value }: { value: Exclude<Json, Json[] | object> }) {
   if (typeof value === 'string') {
     const isUrl = /^https?:\/\//.test(value);
     return isUrl ? (
-      <a href={value} target="_blank" rel="noreferrer" className="text-blue-300 underline decoration-dotted">
+      <a href={value} target="_blank" rel="noreferrer" className="text-accent underline decoration-dotted">
         &quot;{value}&quot;
       </a>
     ) : (
       <span className="text-ok">&quot;{value}&quot;</span>
     );
   }
-  if (typeof value === 'number') return <span className="text-blue-300">{value}</span>;
+  if (typeof value === 'number') return <span className="text-accent">{value}</span>;
   if (typeof value === 'boolean') return <span className="text-warn">{String(value)}</span>;
   return <span className="text-fg-low">null</span>;
 }
@@ -103,7 +103,7 @@ function Node({
 
 export function JsonViewer({ value, defaultDepth = 2 }: { value: unknown; defaultDepth?: number }) {
   return (
-    <div className="overflow-x-auto font-mono text-[11.5px] leading-[1.6]">
+    <div className="overflow-x-auto font-mono text-sm leading-[1.6]">
       <Node value={value as Json} depth={0} defaultDepth={defaultDepth} isLast />
     </div>
   );

@@ -15,7 +15,7 @@ import {
   Panel,
   formatBytes,
   formatDuration,
-  statusTone,
+  StatusBadge,
 } from './ui';
 
 type AssetState = { status: 'idle' | 'loading' | 'done'; data?: AssetInspection };
@@ -62,7 +62,7 @@ function FontPreview({ dataUrl, assetKey }: { dataUrl: string; assetKey: string 
   return (
     <>
       <style>{`@font-face { font-family: "${family}"; src: url("${dataUrl}"); }`}</style>
-      <p style={{ fontFamily: `"${family}", serif` }} className="text-[22px] leading-snug break-words">
+      <p style={{ fontFamily: `"${family}", serif` }} className="text-2xl leading-snug break-words">
         The quick brown fox jumps over the lazy dog. 0123456789
       </p>
     </>
@@ -84,16 +84,16 @@ function PatchProbe({ patch }: { patch: NonNullable<AssetInspection['patch']> })
 
   return (
     <div className="overflow-hidden rounded-sm border border-line">
-      <div className="flex items-center gap-2.5 border-b border-line-subtle bg-ink-900 px-3 py-2">
-        <span className="font-mono text-[11px] text-fg-low">A-IM: bsdiff</span>
+      <div className="flex items-center gap-2.5 border-b border-line-subtle bg-chrome px-3 py-2">
+        <span className="font-mono text-xs text-fg-low">A-IM: bsdiff</span>
         <Badge tone={tone}>{label}</Badge>
-        <span className="ml-auto font-mono text-[10.5px] text-fg-faint">
+        <span className="ml-auto font-mono text-2xs text-fg-faint">
           HTTP {patch.status} {patch.statusText}
         </span>
       </div>
 
       {patch.diagnosis && (
-        <p className="border-b border-line-subtle bg-warn-tint/40 px-3 py-2 text-[11.5px] leading-[1.55] text-warn">
+        <p className="border-b border-line-subtle bg-warn-tint/40 px-3 py-2 text-sm leading-[1.55] text-warn">
           {patch.diagnosis}
         </p>
       )}
@@ -105,8 +105,8 @@ function PatchProbe({ patch }: { patch: NonNullable<AssetInspection['patch']> })
               {check.passed ? '✓' : '✕'}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-mono text-[11.5px] text-fg-mid">{check.label}</span>
-              <span className="block font-mono text-[11px] break-words text-fg-faint">{check.detail}</span>
+              <span className="block font-mono text-sm text-fg-mid">{check.label}</span>
+              <span className="block font-mono text-xs break-words text-fg-faint">{check.detail}</span>
             </span>
           </li>
         ))}
@@ -124,7 +124,7 @@ function PatchProbe({ patch }: { patch: NonNullable<AssetInspection['patch']> })
               ],
             ]}
           />
-          <p className="mt-2 text-[11px] leading-[1.5] text-fg-faint">
+          <p className="mt-2 text-xs leading-[1.5] text-fg-faint">
             The patch is measured, not applied: verifying the result needs the bundle of update{' '}
             <span className="font-mono">{patch.baseUpdateId ?? patch.expectedBaseUpdateId}</span>,
             which lives on the device.
@@ -156,7 +156,7 @@ function PatchProbe({ patch }: { patch: NonNullable<AssetInspection['patch']> })
 
 function HexDump({ dump }: { dump: string }) {
   return (
-    <pre className="max-h-64 overflow-auto rounded border border-line bg-ink-900 p-2 font-mono text-[10.5px] leading-[1.5]">
+    <pre className="max-h-64 overflow-auto rounded border border-line bg-chrome p-2 font-mono text-2xs leading-[1.5]">
       {dump}
     </pre>
   );
@@ -171,7 +171,7 @@ function HermesPreview({
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-[12px]">
+      <p className="text-sm">
         <Badge tone="accent">Hermes bytecode</Badge>{' '}
         <span className="text-fg-low">
           Compiled bundle, not readable JavaScript. Build with{' '}
@@ -192,7 +192,7 @@ function HermesPreview({
           ]}
         />
       ) : (
-        <p className="text-[11px] text-fg-low">Header too short to decode.</p>
+        <p className="text-xs text-fg-low">Header too short to decode.</p>
       )}
       <HexDump dump={dump} />
     </div>
@@ -207,7 +207,7 @@ function Thumbnail({ inspection }: { inspection: AssetInspection }) {
       <img
         src={preview.dataUrl}
         alt={inspection.key}
-        className="size-16 shrink-0 rounded border border-line bg-[repeating-conic-gradient(var(--border)_0_25%,transparent_0_50%)] bg-[length:12px_12px] object-contain"
+        className="size-16 shrink-0 rounded border border-line bg-[repeating-conic-gradient(var(--color-line)_0_25%,transparent_0_50%)] bg-[length:12px_12px] object-contain"
       />
     );
   }
@@ -222,7 +222,7 @@ function Thumbnail({ inspection }: { inspection: AssetInspection }) {
             ? '▶'
             : '·';
   return (
-    <div className="flex size-16 shrink-0 items-center justify-center rounded border border-line bg-ink-900 font-mono text-lg text-fg-low">
+    <div className="flex size-16 shrink-0 items-center justify-center rounded border border-line bg-chrome font-mono text-lg text-fg-low">
       {label}
     </div>
   );
@@ -233,7 +233,7 @@ function AssetDetails({ inspection }: { inspection: AssetInspection }) {
   return (
     <div className="space-y-2 pt-2">
       {inspection.error && (
-        <p className="rounded border border-danger/30 bg-danger-tint px-2 py-1.5 font-mono text-[11px] text-danger">
+        <p className="rounded border border-danger/30 bg-danger-tint px-2 py-1.5 font-mono text-xs text-danger">
           {inspection.error}
         </p>
       )}
@@ -261,7 +261,7 @@ function AssetDetails({ inspection }: { inspection: AssetInspection }) {
       {preview?.kind === 'hermes' && <HermesPreview header={preview.header} dump={preview.hexDump} />}
       {preview?.kind === 'binary' && (
         <div className="space-y-2">
-          <p className="text-[11px] text-fg-low">{preview.reason}</p>
+          <p className="text-xs text-fg-low">{preview.reason}</p>
           <HexDump dump={preview.hexDump} />
         </div>
       )}
@@ -290,10 +290,10 @@ function AssetDetails({ inspection }: { inspection: AssetInspection }) {
           <Collapsible title={`Redirects (${inspection.redirects.length})`} defaultOpen>
             <ol className="space-y-1 pt-1">
               {inspection.redirects.map((hop, index) => (
-                <li key={index} className="font-mono text-[11px]">
-                  <Badge tone={statusTone(hop.status)}>{hop.status}</Badge>{' '}
+                <li key={index} className="font-mono text-xs">
+                  <StatusBadge status={hop.status} />{' '}
                   <span className="text-fg-low">{hop.url}</span>
-                  <span className="block pl-4 text-blue-300">→ {hop.location}</span>
+                  <span className="block pl-4 text-accent">→ {hop.location}</span>
                 </li>
               ))}
             </ol>
@@ -339,17 +339,17 @@ function AssetRow({
         {state.data ? (
           <Thumbnail inspection={state.data} />
         ) : (
-          <div className="flex size-16 shrink-0 items-center justify-center rounded border border-line border-dashed text-[10px] text-fg-low">
+          <div className="flex size-16 shrink-0 items-center justify-center rounded border border-line border-dashed text-2xs text-fg-low">
             {state.status === 'loading' ? '···' : ''}
           </div>
         )}
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <code className="truncate text-[12px]">{asset.key}</code>
+            <code className="truncate text-sm">{asset.key}</code>
             {state.data && hashBadge(state.data)}
           </div>
-          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-fg-low">
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-fg-low">
             <span className="font-mono">{asset.contentType}</span>
             {asset.fileExtension && <span className="font-mono">{asset.fileExtension}</span>}
             {state.data && <span>{formatBytes(state.data.response.byteLength)}</span>}
@@ -357,7 +357,7 @@ function AssetRow({
               <Badge tone="warning">{state.data.redirects.length} redirect</Badge>
             )}
           </p>
-          <p className="mt-0.5 truncate font-mono text-[10.5px] text-fg-low" title={asset.url}>
+          <p className="mt-0.5 truncate font-mono text-2xs text-fg-low" title={asset.url}>
             {asset.url}
           </p>
         </div>
@@ -374,7 +374,7 @@ function AssetRow({
         </div>
       </div>
       {expanded && state.data && (
-        <div className="border-t border-line bg-ink-900 px-3 pb-3">
+        <div className="border-t border-line bg-chrome px-3 pb-3">
           <AssetDetails inspection={state.data} />
         </div>
       )}
@@ -522,25 +522,25 @@ export function AssetsPanel({
                   value={patchBase}
                   placeholder="00000000-0000-0000-0000-000000000000"
                   onChange={(event) => setPatchBase(event.target.value)}
-                  className="!max-w-md font-mono !text-[11.5px]"
+                  className="!max-w-md font-mono !text-sm"
                 />
               </label>
 
               {patchBase.trim() === '' ? (
-                <p className="flex items-start gap-1.5 text-[11.5px] text-warn">
+                <p className="flex items-start gap-1.5 text-sm text-warn">
                   <span aria-hidden>!</span>
                   No base update, so no probe. A patch is always relative to the update the device
                   already has, and the server needs to know which one.
                 </p>
               ) : patchBaseIsSelf ? (
-                <p className="flex items-start gap-1.5 text-[11.5px] text-warn">
+                <p className="flex items-start gap-1.5 text-sm text-warn">
                   <span aria-hidden>!</span>
                   This is the update being served, so there is nothing to patch. The native client
                   skips the patch request when the running and requested updates match. Use the
                   update the device is coming from.
                 </p>
               ) : (
-                <p className="text-[11px] leading-[1.5] text-fg-faint">
+                <p className="text-xs leading-[1.5] text-fg-faint">
                   Downloading the bundle runs one extra request for the launch asset to measure what
                   the patch would have saved, then downloads it in full to verify the hash.
                 </p>
@@ -554,7 +554,7 @@ export function AssetsPanel({
             <AssetDetails inspection={launchState.data} />
           </div>
         ) : (
-          <p className="p-3.5 font-mono text-[11px] break-all text-fg-low">
+          <p className="p-3.5 font-mono text-xs break-all text-fg-low">
             {manifest.launchAsset?.url ?? 'No launch asset in this manifest.'}
           </p>
         )}
@@ -574,9 +574,9 @@ export function AssetsPanel({
               value={query}
               placeholder="Filter…"
               onChange={(event) => setQuery(event.target.value)}
-              className="!w-40 font-mono !text-[11.5px]"
+              className="!w-40 font-mono !text-sm"
             />
-            <label className="flex items-center gap-1.5 px-1 text-[11px] text-fg-low">
+            <label className="flex items-center gap-1.5 px-1 text-xs text-fg-low">
               <input
                 type="checkbox"
                 checked={autoFetch}
@@ -590,7 +590,7 @@ export function AssetsPanel({
         }
       >
         {filtered.length === 0 ? (
-          <p className="p-3 text-[12px] text-fg-low">No assets match this filter.</p>
+          <p className="p-3 text-sm text-fg-low">No assets match this filter.</p>
         ) : (
           <ul>
             {filtered.map((asset) => (

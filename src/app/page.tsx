@@ -121,12 +121,12 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex shrink-0 items-center gap-4 border-b border-line bg-ink-900 px-4 py-2.5">
+      <header className="flex shrink-0 items-center gap-4 border-b border-line bg-chrome px-4 py-2.5">
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <h1 className="font-display text-[14px] font-semibold tracking-[-0.02em] text-fg-hi">
+          <h1 className="font-display text-lg font-semibold text-fg-hi">
             Expo Updates Inspector
           </h1>
-          <span className="hidden font-mono text-[11px] text-fg-faint md:inline">protocol v1</span>
+          <span className="hidden font-mono text-xs text-fg-faint md:inline">protocol v1</span>
         </div>
 
         <div className="ml-auto flex items-center gap-2.5">
@@ -134,7 +134,7 @@ export default function Home() {
             href="https://docs.expo.dev/technical-specs/expo-updates-1/"
             target="_blank"
             rel="noreferrer"
-            className="hidden text-[11.5px] text-fg-low transition-colors duration-150 hover:text-fg-hi sm:inline"
+            className="hidden text-sm text-fg-low transition-colors duration-150 hover:text-fg-hi sm:inline"
           >
             Spec ↗
           </a>
@@ -143,7 +143,7 @@ export default function Home() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-[272px] shrink-0 border-r border-line bg-ink-900 lg:block">
+        <aside className="hidden w-[272px] shrink-0 border-r border-line bg-chrome lg:block">
           <HistoryRail
             history={history}
             activeId={activeEntryId}
@@ -171,7 +171,7 @@ export default function Home() {
           {advancedOpen && <AdvancedPanel config={config} onChange={setConfig} />}
 
           {error && (
-            <div className="m-3 shrink-0 rounded-md border border-danger/30 bg-danger-tint px-3 py-2 text-[12px] text-danger">
+            <div className="m-3 shrink-0 rounded-md border border-danger/30 bg-danger-tint px-3 py-2 text-sm text-danger">
               {error}
             </div>
           )}

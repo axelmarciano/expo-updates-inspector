@@ -1,21 +1,15 @@
 import type { Metadata } from 'next';
-import { Geist, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { Space_Grotesk } from 'next/font/google';
 
 import { description, faq, siteName, siteUrl, tagline, xpremUrl } from '@/lib/seo';
 import './globals.css';
 
-const grotesk = Space_Grotesk({
+/** The only webfont: the xprem wordmark is set in the brand face. Everything
+ *  else uses the platform's own UI and monospace faces. */
+const wordmark = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: ['600'],
   variable: '--font-grotesk',
-  display: 'swap',
-});
-
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jbmono',
   display: 'swap',
 });
 
@@ -101,7 +95,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${grotesk.variable} ${geist.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${wordmark.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <script
