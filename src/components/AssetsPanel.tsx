@@ -6,7 +6,17 @@ import type { AssetInspection } from '@/lib/expo-updates/asset';
 import type { ExpoAsset, ExpoExtensions, ExpoManifest } from '@/lib/expo-updates/types';
 import { toAssetRequestConfig, type InspectorConfig } from '@/lib/inspector-config';
 import { TextViewer } from './TextViewer';
-import { Badge, Button, Collapsible, KeyValueTable, Panel, formatBytes, formatDuration, statusTone } from './ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Collapsible,
+  KeyValueTable,
+  Panel,
+  formatBytes,
+  formatDuration,
+  statusTone,
+} from './ui';
 
 type AssetState = { status: 'idle' | 'loading' | 'done'; data?: AssetInspection };
 
@@ -17,15 +27,20 @@ async function fetchAssetInspection(
   config: InspectorConfig,
   extensions: ExpoExtensions | null,
   updateId: string | undefined,
-  probePatch: boolean
+  patchBaseUpdateId: string | null
 ): Promise<AssetInspection> {
   const response = await fetch('/api/asset', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       asset,
-      config: toAssetRequestConfig(config, extensions?.assetRequestHeaders?.[asset.key], updateId),
-      probePatch,
+      config: toAssetRequestConfig(
+        config,
+        extensions?.assetRequestHeaders?.[asset.key],
+        updateId,
+        patchBaseUpdateId ?? undefined
+      ),
+      probePatch: patchBaseUpdateId !== null,
     }),
   });
   const payload = await response.json();
@@ -354,6 +369,10 @@ export function AssetsPanel({
   const [states, setStates] = useState<Record<string, AssetState>>({});
   const [autoFetch, setAutoFetch] = useState(true);
   const [query, setQuery] = useState('');
+  // The probe lives here, not in the request bar: it is a property of the launch
+  // asset download, and freezing it with the manifest made it silently inert.
+  const [probeEnabled, setProbeEnabled] = useState(false);
+  const [patchBase, setPatchBase] = useState(config.currentUpdateId);
 
   // A new manifest invalidates everything that was downloaded for the previous one.
   useEffect(() => {
@@ -367,12 +386,12 @@ export function AssetsPanel({
       );
       try {
         // A patch only exists for the launch asset, and only relative to the
-        // update the device is already running.
-        const probePatch =
-          config.probeBsdiff &&
-          asset.key === manifest.launchAsset?.key &&
-          config.currentUpdateId.trim() !== '';
-        const data = await fetchAssetInspection(asset, config, extensions, manifest.id, probePatch);
+        // update the device already runs.
+        const base =
+          probeEnabled && asset.key === manifest.launchAsset?.key && patchBase.trim() !== ''
+            ? patchBase.trim()
+            : null;
+        const data = await fetchAssetInspection(asset, config, extensions, manifest.id, base);
         setStates((current) => ({ ...current, [asset.key]: { status: 'done', data } }));
       } catch (error) {
         setStates((current) => ({
@@ -402,7 +421,7 @@ export function AssetsPanel({
         }));
       }
     },
-    [config, extensions, manifest.id, manifest.launchAsset?.key]
+    [config, extensions, manifest.id, manifest.launchAsset?.key, probeEnabled, patchBase]
   );
 
   const assets = useMemo(() => manifest.assets ?? [], [manifest.assets]);
@@ -435,25 +454,69 @@ export function AssetsPanel({
         title="Launch asset (JS bundle)"
         subtitle={manifest.launchAsset?.key}
         actions={
-          launchState.status !== 'done' ? (
+          <>
+            {launchState.data && hashBadge(launchState.data)}
             <Button
               variant="primary"
               onClick={() => fetchOne(manifest.launchAsset)}
-              disabled={launchState.status === 'loading'}
+              disabled={launchState.status === 'loading' || !manifest.launchAsset}
             >
-              {launchState.status === 'loading' ? 'Downloading…' : 'Download bundle'}
+              {launchState.status === 'loading'
+                ? 'Downloading…'
+                : launchState.data
+                  ? 'Download again'
+                  : 'Download bundle'}
             </Button>
-          ) : (
-            launchState.data && hashBadge(launchState.data)
-          )
+          </>
         }
       >
+        <div className="border-b border-line-subtle px-3.5 py-3">
+          <Checkbox
+            label={
+              <>
+                Request a bsdiff patch with{' '}
+                <span className="font-mono text-fg-low">A-IM: bsdiff</span>
+              </>
+            }
+            checked={probeEnabled}
+            onChange={setProbeEnabled}
+          />
+
+          {probeEnabled && (
+            <div className="mt-2.5 space-y-2 border-l border-line pl-3.5">
+              <label className="block">
+                <span className="wire-label mb-1 block">base update (expo-current-update-id)</span>
+                <input
+                  type="text"
+                  value={patchBase}
+                  placeholder="00000000-0000-0000-0000-000000000000"
+                  onChange={(event) => setPatchBase(event.target.value)}
+                  className="!max-w-md font-mono !text-[11.5px]"
+                />
+              </label>
+
+              {patchBase.trim() === '' ? (
+                <p className="flex items-start gap-1.5 text-[11.5px] text-warn">
+                  <span aria-hidden>!</span>
+                  No base update, so no probe. A patch is always relative to the update the device
+                  already has, and the server needs to know which one.
+                </p>
+              ) : (
+                <p className="text-[11px] leading-[1.5] text-fg-faint">
+                  Downloading the bundle runs one extra request for the launch asset to measure what
+                  the patch would have saved, then downloads it in full to verify the hash.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
         {launchState.data ? (
-          <div className="px-3 pb-3">
+          <div className="px-3.5 pb-3.5">
             <AssetDetails inspection={launchState.data} />
           </div>
         ) : (
-          <p className="p-3 text-[12px] text-fg-low">
+          <p className="p-3.5 font-mono text-[11px] break-all text-fg-low">
             {manifest.launchAsset?.url ?? 'No launch asset in this manifest.'}
           </p>
         )}

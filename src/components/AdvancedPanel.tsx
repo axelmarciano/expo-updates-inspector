@@ -108,23 +108,6 @@ export function AdvancedPanel({
               className="font-mono !text-[11.5px]"
             />
           </Field>
-          <div className="border-t border-line-subtle pt-3">
-            <Checkbox
-              label={
-                <>
-                  Probe the launch asset with{' '}
-                  <span className="font-mono text-fg-low">A-IM: bsdiff</span>
-                </>
-              }
-              checked={config.probeBsdiff}
-              onChange={(checked) => set('probeBsdiff', checked)}
-            />
-            <p className="mt-1.5 text-[11px] leading-[1.5] text-fg-faint">
-              {config.currentUpdateId.trim() === ''
-                ? 'Needs expo-current-update-id: a patch is always relative to the update the device already has.'
-                : 'Sends one extra request for the launch asset and checks whether a device would accept the patch.'}
-            </p>
-          </div>
         </Group>
 
         <Group title="Headers" badge={<Badge>{config.customHeaders.length} custom</Badge>}>

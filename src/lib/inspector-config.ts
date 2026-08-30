@@ -19,8 +19,6 @@ export type InspectorConfig = {
   currentUpdateId: string;
   embeddedUpdateId: string;
   recentFailedUpdateIds: string;
-  /** Probe the launch asset with `A-IM: bsdiff` alongside the full download. */
-  probeBsdiff: boolean;
   extraParams: KeyValueEntry[];
   serverDefinedHeaders: KeyValueEntry[];
   customHeaders: KeyValueEntry[];
@@ -49,7 +47,6 @@ export const DEFAULT_CONFIG: InspectorConfig = {
   currentUpdateId: '',
   embeddedUpdateId: '',
   recentFailedUpdateIds: '',
-  probeBsdiff: false,
   extraParams: [],
   serverDefinedHeaders: [],
   customHeaders: [],
@@ -103,7 +100,9 @@ export function toManifestRequestConfig(config: InspectorConfig): ManifestReques
 export function toAssetRequestConfig(
   config: InspectorConfig,
   assetRequestHeaders: Record<string, string> | undefined,
-  requestedUpdateId?: string
+  requestedUpdateId?: string,
+  /** Overrides `expo-current-update-id` for a patch probe against a chosen base. */
+  currentUpdateId?: string
 ): AssetRequestConfig {
   return {
     platform: config.platform,
@@ -111,7 +110,7 @@ export function toAssetRequestConfig(
     easClientId: config.easClientId.trim() || undefined,
     updatesEnvironment: config.updatesEnvironment.trim() || undefined,
     protocolVersion: config.protocolVersion,
-    currentUpdateId: config.currentUpdateId.trim() || undefined,
+    currentUpdateId: (currentUpdateId ?? config.currentUpdateId).trim() || undefined,
     embeddedUpdateId: config.embeddedUpdateId.trim() || undefined,
     requestedUpdateId,
     assetRequestHeaders,
